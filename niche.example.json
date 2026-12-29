@@ -1,0 +1,18 @@
+{
+  "niche": "how-things-work",
+  "channel": {
+    "makes": "explainers of about 8 to 20 minutes on how everyday technology works, with no presenter on camera",
+    "on_subject": "how a technology, machine, network or everyday system works: wifi, bluetooth, GPS, engines, chips, the power grid, the internet and the like",
+    "off_subject": "product reviews and buying advice, repair and how-to-do-it tutorials, gadget news and launches, coding lessons, and science with no technology in it",
+    "makeable": "could be made as an explainer of about 8 to 20 minutes from narration with diagrams, animation or generated footage, with a question to answer",
+    "not_makeable": "interviews, podcasts, talks, reactions, builds, teardowns, experiments and challenges that need filming, first-person stories, and instalments of a channel's own series"
+  },
+  "income": {
+    "target_per_month": 3000,
+    "currency": "£",
+    "rate_low": null,
+    "rate_high": null
+  },
+  "on_topic_regex": "\\bhow\\b|\\bwhy\\b|explained|\\bworks?\\b|\\binside\\b|\\bwhat (is|are|happens)\\b",
+  "same_words": { "wi-fi": "wifi" }
+}

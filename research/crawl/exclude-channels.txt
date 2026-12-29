@@ -1,0 +1,22 @@
+# Channels the crawl never opens: broadcasters, newspapers and clip farms. One regex per line, matched against the channel name.
+^bbc\b
+^itv\b
+^sky news
+^channel [45]\b(?! homes)
+^lbc$
+bloomberg
+the telegraph
+the spectator
+daily express
+daily mail
+the sun$
+the times
+the guardian
+gbnews|gb news
+talktv
+this morning
+good morning britain
+novara media
+abc news
+banijay
+^cnbc|^cnn|^dw |^al jazeera|^france 24|^reuters|financial times

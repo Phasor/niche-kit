@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic radar</title>
+<!-- Written by scripts/topic_radar.py from this template (scripts/radar_dashboard.html). Do not edit the copy in research/radar/: it is rebuilt on every run.
+     Every title, channel name and note on this page is other people's text. It is only ever placed with textContent, never as HTML. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f6f4; --surface: #ffffff; --line: #e4e4e0; --grid: #ececea;
+  --text: #191919; --text2: #666666; --text3: #8a8a86;
+  --s1: #257de0; --s1-soft: #84b9f3; --s2: #f47230;
+  --band: #eef5fd; --pick: #fff6d6; --pick-line: #e3c65a; --link: #1757ac;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121212; --surface: #191919; --line: #2e2e2e; --grid: #262626;
+    --text: #efefef; --text2: #9c9c9c; --text3: #7a7a7a;
+    --s1: #338ced; --s1-soft: #1757ac; --s2: #e76624;
+    --band: #17222f; --pick: #2b2610; --pick-line: #6b5b1c; --link: #84b9f3;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 20px 60px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--text2); margin: 2px 0 0; }
+.warn { background: var(--pick); border: 1px solid var(--pick-line); border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile b { display: block; font-size: 28px; line-height: 1.1; font-weight: 650; }
+.tile span { color: var(--text2); font-size: 12.5px; }
+.recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-top: 10px; }
+.rec { border: 1px solid var(--pick-line); background: var(--pick); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.rec .place { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text2); }
+.rec .head { display: flex; gap: 10px; align-items: flex-start; }
+.rec img { width: 136px; height: 76px; object-fit: cover; border-radius: 6px; flex: none; background: var(--grid); }
+.rec .ours { font-size: 15.5px; font-weight: 650; }
+.rec dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+.rec dt { color: var(--text2); white-space: nowrap; }
+.rec dd { margin: 0; }
+.meta { color: var(--text2); font-size: 12.5px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
+.two section { margin-top: 16px; }
+.chart { position: relative; margin-top: 8px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--text2); font-size: 11.5px; }
+svg .strong { fill: var(--text); font-weight: 650; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text2); font-size: 12.5px; margin-top: 6px; align-items: center; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend i.sq { border-radius: 2px; }
+#tip { position: fixed; pointer-events: none; z-index: 10; max-width: 340px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); font-size: 12.5px; display: none; }
+#tip .t { font-weight: 650; margin-bottom: 3px; }
+#tip .r { color: var(--text2); }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.controls input[type=search], .controls select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; }
+.controls input[type=search] { min-width: 240px; }
+.controls label { color: var(--text2); display: inline-flex; gap: 5px; align-items: center; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { font: inherit; color: var(--text2); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.tabs button[aria-pressed=true] { color: var(--surface); background: var(--text); border-color: var(--text); }
+.chip { font: inherit; font-size: 12.5px; color: var(--text); background: var(--band); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); color: var(--text2); font-weight: 600; font-size: 12.5px; white-space: nowrap; cursor: pointer; user-select: none; }
+th[aria-sort] { color: var(--text); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; display: block; background: var(--grid); }
+tr.rec-row td { background: var(--pick); }
+td .ttl { font-weight: 600; color: var(--text); }
+td .badge { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid var(--pick-line); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 10px; }
+.subject { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.subject h3 { margin: 0 0 2px; font-size: 14.5px; }
+.subject ul { margin: 6px 0 0; padding-left: 18px; }
+.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 24px; margin-top: 8px; }
+.evidence div b { font-variant-numeric: tabular-nums; }
+.empty { color: var(--text2); padding: 14px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Topic radar</h1>
+  <p class="sub" id="runline"></p>
+  <div id="stale"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <section id="recsec">
+    <h2>This week's recommendation</h2>
+    <p class="sub">The two videos to make and a spare, with the reason for each. The list below is only a tie-break order.</p>
+    <div class="recs" id="recs"></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2>Open angles: how fresh, how big</h2>
+      <p class="sub">Each dot is another channel's hit that nobody else we track has followed. Left is fresher. Hover for details, click to open the video.</p>
+      <div class="controls"><label><input type="checkbox" id="showFew"> also show angles tried by a few</label><span id="topicChip"></span></div>
+      <div class="chart" id="scatter"></div>
+      <div class="legend" id="scatterLegend"></div>
+    </section>
+    <section>
+      <h2>Open angles by topic</h2>
+      <p class="sub">Angles that pass the checks. Click a bar to filter the page.</p>
+      <div class="chart" id="topics"></div>
+      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>hit 30 days old or less</span><span><i class="sq" style="background:var(--s1-soft)"></i>older</span></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>The angles</h2>
+    <div class="controls">
+      <div class="tabs" id="tabs"></div>
+      <input type="search" id="q" placeholder="Search titles and channels" aria-label="Search titles and channels">
+      <select id="topicSel" aria-label="Topic"></select>
+      <label><input type="checkbox" id="freshOnly"> hits 30 days old or less</label>
+      <span class="meta" id="count"></span>
+    </div>
+    <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="empty" id="empty" hidden>Nothing matches these filters.</div>
+  </section>
+
+  <section id="subjsec">
+    <h2>Where the niche is moving</h2>
+    <p class="sub">Subjects whose hits are recent: 3 or more hits on 3 or more channels in the last 45 days. A place to look for open angles, not an edge of its own (in the first study, on money channels, later videos on a flagged subject did about 1.2 times the usual, inside the noise).</p>
+    <div class="subjects" id="subjects"></div>
+  </section>
+
+  <section>
+    <h2>What the evidence says</h2>
+    <p class="sub">How often a video that followed another channel's hit became a 3x hit itself, against that channel's own usual rate (1.0 = no better than usual). These figures are from the first study: money-and-economy channels, 12 months, 766 followers. They are not this niche's; its own are in research/history/angle-follow once the edge test has been run.</p>
+    <div class="evidence" id="evidence"></div>
+    <h2 style="margin-top:14px">How our earlier shortlists did</h2>
+    <div id="scorecard" class="sub"></div>
+  </section>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const A = D.angles;
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.textContent = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+};
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+const okId = (id) => /^[\w-]{11}$/.test(id || "");
+const watch = (id) => okId(id) ? "https://www.youtube.com/watch?v=" + id : "#";
+const thumb = (id) => okId(id) ? "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" : "";
+const num = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
+const full = (n) => Number(n).toLocaleString("en-GB");
+const link = (id, text, cls) => el("a", { href: watch(id), target: "_blank", rel: "noopener noreferrer", class: cls || "", text });
+const PLACE = { "1": "Make first", "2": "Make second", spare: "Spare" };
+const isPass = (a) => a.tier === "open" && a.verdict !== "fail";
+const outsideText = (a) => {
+  const o = a.outside;
+  if (!o) return "not searched yet";
+  if (!o.count) return "no copies found";
+  return o.count + (o.count === 1 ? " copy" : " copies") + ", best " + num(o.best) + " views";
+};
+
+// ---- header and tiles
+const date = new Date(D.date + "T12:00:00");
+$("title").textContent = "Topic radar, " + date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+document.title = "Topic radar " + D.date;
+$("runline").textContent = `${full(D.channels)} channels and ${full(D.videos)} videos read (${D.history}). ${D.judged_now ? D.judged_now + " new angles judged in this run. " : ""}Built ${D.built}.`;
+if (D.stale > 2) $("stale").append(el("div", { class: "warn", text: `The video history is ${D.stale} days old. Run the radar with --refresh for a current list.` }));
+if (D.unjudged) $("stale").append(el("div", { class: "warn", text: `${D.unjudged} open angles have not been judged yet (the automatic judge did not finish). They are listed after the passes.` }));
+const pass = A.filter(isPass), fresh = pass.filter((a) => a.age <= 30);
+const tile = (n, label) => el("div", { class: "tile" }, el("b", { text: full(n) }), el("span", { text: label }));
+$("tiles").append(
+  tile(pass.length, "open angles that pass the checks"),
+  tile(fresh.length, "of them from hits 30 days old or less"),
+  tile(pass.filter((a) => a.score === 5).length, "score 5 out of 5"),
+  tile(A.filter((a) => a.tier === "few").length, "angles tried by a few"),
+  tile(A.filter((a) => a.tier === "open" && a.verdict === "fail").length, "open angles left out by the checks"),
+  tile(D.subjects.length, "subjects on the move"));
+
+// ---- recommendations
+const recs = A.filter((a) => a.rec).sort((a, b) => ["1", "2", "spare"].indexOf(a.rec.place) - ["1", "2", "spare"].indexOf(b.rec.place));
+if (!recs.length) $("recs").append(el("div", { class: "empty", text: "No recommendation has been recorded for this run yet. Ask Claude to run the radar skill, which ends by recording two and a spare." }));
+for (const a of recs) {
+  const dl = el("dl");
+  const row = (k, v) => { if (v) dl.append(el("dt", { text: k }), el("dd", { text: v })); };
+  row("Why", a.rec.why); row("We change", a.rec.variable); row("Risk", a.rec.risk);
+  $("recs").append(el("div", { class: "rec" },
+    el("div", { class: "place", text: PLACE[a.rec.place] || a.rec.place }),
+    el("div", { class: "ours", text: a.rec.our_title || "(our title not written yet)" }),
+    el("div", { class: "head" }, el("img", { src: thumb(a.id), alt: "", loading: "lazy" }),
+      el("div", {}, el("div", { class: "meta", text: "Follows this hit:" }), link(a.id, a.title, "ttl"),
+        el("div", { class: "meta", text: `${a.channel} (${num(a.subs)} subscribers) · ${num(a.views)} views · ${a.multiple}× its channel's normal · ${a.age} days old · ${a.tier === "open" ? "open" : "tried by a few"}, ${outsideText(a)} outside` }))),
+    dl));
+}
+
+// ---- shared filter state
+const S = { tab: "pass", topic: "", q: "", fresh: false, few: false, sort: "rank", dir: 1 };
+const topicsAll = [...new Set(A.map((a) => a.topic || "Unsorted"))].sort();
+const topicOf = (a) => a.topic || "Unsorted";
+
+// ---- tooltip
+const tip = $("tip");
+function showTip(ev, a) {
+  tip.replaceChildren(el("div", { class: "t", text: a.title }),
+    el("div", { text: `${num(a.views)} views · ${a.multiple}× normal · ${a.age} days old` }),
+    el("div", { class: "r", text: `${a.channel} (${num(a.subs)} subscribers) · ${a.minutes} min` }),
+    el("div", { class: "r", text: `${topicOf(a)} · ${a.tier === "open" ? "open" : "tried by " + a.competitors + " other" + (a.competitors === 1 ? "" : "s")}${a.tier === "open" && a.verdict === "pass" ? " · score " + a.score + "/5" : ""}` }),
+    el("div", { class: "r", text: "Outside our channels: " + outsideText(a) }),
+    a.rec ? el("div", { class: "t", text: "Recommended: " + (PLACE[a.rec.place] || a.rec.place) }) : null);
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, ev.clientX + 14) + "px";
+  tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, ev.clientY + 14)) + "px";
+}
+function showText(ev, lines) {
+  tip.replaceChildren(...lines.map((t, i) => el("div", { class: i ? "r" : "t", text: t })));
+  tip.style.display = "block";
+  tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, ev.clientX + 14) + "px";
+  tip.style.top = Math.max(8, ev.clientY + 14) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---- scatter: days since the hit against views
+function drawScatter() {
+  const box = $("scatter"); box.replaceChildren();
+  const W = Math.max(420, box.clientWidth), H = 390, m = { l: 52, r: 70, t: 32, b: 40 };
+  let pts = A.filter((a) => (isPass(a) || (S.few && a.tier === "few" && a.verdict !== "fail")) && (!S.topic || topicOf(a) === S.topic));
+  pts = pts.concat(A.filter((a) => a.rec && !pts.includes(a) && (!S.topic || topicOf(a) === S.topic)));
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Open angles by days since the hit and views. The table below lists the same angles." });
+  if (!pts.length) { box.append(el("div", { class: "empty", text: "No angles for this topic." })); return; }
+  const x0 = 7, x1 = Math.max(90, ...pts.map((a) => a.age));
+  const lo = Math.log10(Math.min(20000, ...pts.map((a) => a.views))), hi = Math.log10(Math.max(...pts.map((a) => a.views)) * 1.25);
+  const X = (d) => m.l + (Math.max(x0, d) - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = (v) => m.t + (hi - Math.log10(Math.max(v, 1))) / (hi - lo) * (H - m.t - m.b);
+  svg.append(sv("rect", { x: X(7), y: m.t, width: X(30) - X(7), height: H - m.t - m.b, fill: "var(--band)" }));
+  svg.append(sv("text", { x: X(7), y: m.t - 9 }, "Hits 30 days old or less: followers did best here"));
+  for (const v of [2e4, 1e5, 1e6, 1e7, 1e8]) if (Math.log10(v) >= lo - 1e-9 && Math.log10(v) <= hi) {
+    svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.append(sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, num(v)));
+  }
+  for (const d of [7, 14, 30, 45, 60, 75, 90]) if (d <= x1) svg.append(sv("text", { x: X(d), y: H - m.b + 16, "text-anchor": "middle" }, d));
+  svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--line)", "stroke-width": 1 }));
+  svg.append(sv("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }, "Days since the hit was published"));
+  svg.append(sv("text", { x: m.l - 8, y: m.t - 9, "text-anchor": "end" }, "Views"));
+  const order = pts.slice().sort((a, b) => (a.rec ? 1 : 0) - (b.rec ? 1 : 0));
+  for (const a of order) {
+    a._x = X(a.age); a._y = Y(a.views);
+    svg.append(sv("circle", { cx: a._x, cy: a._y, r: a.rec ? 7 : 4.5, fill: a.tier === "few" ? "var(--s2)" : "var(--s1)", stroke: a.rec ? "var(--text)" : "var(--surface)", "stroke-width": 2 }));
+  }
+  for (const a of order.filter((a) => a.rec)) svg.append(sv("text", { x: a._x + 11, y: a._y + 4, class: "strong halo" }, PLACE[a.rec.place] || a.rec.place));
+  const hit = sv("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent", style: "cursor:pointer" });
+  const near = (ev) => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width, py = (ev.clientY - r.top) * H / r.height;
+    let best = null, bd = 24 * 24;
+    for (const a of pts) { const d = (a._x - px) ** 2 + (a._y - py) ** 2; if (d < bd) { bd = d; best = a; } }
+    return best;
+  };
+  hit.addEventListener("pointermove", (ev) => { const a = near(ev); if (a) showTip(ev, a); else hideTip(); });
+  hit.addEventListener("pointerleave", hideTip);
+  hit.addEventListener("click", (ev) => { const a = near(ev); if (a) window.open(watch(a.id), "_blank", "noopener"); });
+  svg.append(hit);
+  box.append(svg);
+  const lg = $("scatterLegend"); lg.replaceChildren();
+  const item = (color, text) => el("span", {}, el("i", { style: "background:" + color }), text);
+  if (S.few) lg.append(item("var(--s1)", "open: nobody else has followed it"), item("var(--s2)", "tried by a few (not judged by the checks)"));
+  lg.append(el("span", { text: "Ringed and labelled: this week's recommendation. Views are on a log scale." }));
+}
+
+// ---- topic bars
+function drawTopics() {
+  const box = $("topics"); box.replaceChildren();
+  const by = new Map();
+  for (const a of pass) { const t = topicOf(a); const g = by.get(t) || { t, fresh: 0, old: 0 }; a.age <= 30 ? g.fresh++ : g.old++; by.set(t, g); }
+  const rows = [...by.values()].sort((a, b) => (b.fresh + b.old) - (a.fresh + a.old));
+  const W = Math.max(300, box.clientWidth), rowH = 30, labelW = Math.min(210, W * 0.45), H = rows.length * rowH + 6;
+  const max = Math.max(...rows.map((r) => r.fresh + r.old), 1), bw = W - labelW - 40;
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Passing open angles by topic, split by hits 30 days old or less and older." });
+  rows.forEach((r, i) => {
+    const y = i * rowH + 6, wf = r.fresh / max * bw, wo = r.old / max * bw, on = S.topic === r.t;
+    const g = sv("g", { style: "cursor:pointer", opacity: S.topic && !on ? 0.4 : 1 });
+    const lab = sv("text", { x: labelW - 8, y: y + 13, "text-anchor": "end", class: on ? "strong" : "" }, r.t.length > 30 ? r.t.slice(0, 29) + "…" : r.t);
+    g.append(lab);
+    if (r.fresh) g.append(sv("rect", { x: labelW, y, width: Math.max(2, wf), height: 18, rx: r.old ? 0 : 4, fill: "var(--s1)" }));
+    if (r.old) g.append(sv("rect", { x: labelW + (r.fresh ? wf + 2 : 0), y, width: Math.max(2, wo), height: 18, rx: 4, fill: "var(--s1-soft)" }));
+    g.append(sv("text", { x: labelW + wf + wo + (r.fresh && r.old ? 2 : 0) + 6, y: y + 13, class: "strong" }, r.fresh + r.old));
+    g.append(sv("rect", { x: 0, y: y - 6, width: W, height: rowH, fill: "transparent" }));
+    g.addEventListener("pointermove", (ev) => showText(ev, [r.t, `${r.fresh + r.old} open angles pass the checks`, `${r.fresh} from hits 30 days old or less, ${r.old} older`]));
+    g.addEventListener("pointerleave", hideTip);
+    g.addEventListener("click", () => setTopic(on ? "" : r.t));
+    svg.append(g);
+  });
+  box.append(svg);
+}
+
+// ---- table
+const TABS = [
+  ["pass", "Open, passing", (a) => isPass(a)],
+  ["few", "Tried by a few", (a) => a.tier === "few"],
+  ["fail", "Left out by the checks", (a) => a.tier === "open" && a.verdict === "fail"],
+];
+const COLS = [
+  ["rank", "#", "n", (a) => a.rank || 9999],
+  ["thumb", "", "", null],
+  ["title", "The hit", "", (a) => a.title.toLowerCase()],
+  ["views", "Views", "n", (a) => a.views],
+  ["multiple", "× normal", "n", (a) => a.multiple],
+  ["age", "Days old", "n", (a) => a.age],
+  ["minutes", "Min", "n", (a) => a.minutes],
+  ["topic", "Topic", "", (a) => topicOf(a)],
+  ["score", "Score", "n", (a) => a.score || 0],
+  ["outside", "Outside our channels", "", (a) => a.outside ? a.outside.count : -1],
+  ["notes", "Notes", "", (a) => a.notes || a.fail_reason || ""],
+];
+function drawTabs() {
+  const box = $("tabs"); box.replaceChildren();
+  for (const [key, label, fn] of TABS) {
+    const b = el("button", { type: "button", "aria-pressed": String(S.tab === key), text: `${label} (${A.filter(fn).length})` });
+    b.addEventListener("click", () => { S.tab = key; S.sort = key === "pass" ? "rank" : "age"; S.dir = 1; drawTabs(); drawTable(); });
+    box.append(b);
+  }
+}
+function drawTable() {
+  const head = $("tbl").tHead, body = $("tbl").tBodies[0];
+  head.replaceChildren(); body.replaceChildren();
+  const tr = el("tr");
+  for (const [key, label, cls, get] of COLS) {
+    if (key === "rank" && S.tab !== "pass") continue;
+    if (key === "score" && S.tab !== "pass") continue;
+    const th = el("th", { class: cls, scope: "col", text: label + (S.sort === key ? (S.dir > 0 ? " ▲" : " ▼") : "") });
+    if (S.sort === key) th.setAttribute("aria-sort", S.dir > 0 ? "ascending" : "descending");
+    if (get) th.addEventListener("click", () => { if (S.sort === key) S.dir = -S.dir; else { S.sort = key; S.dir = ["views", "multiple", "score"].includes(key) ? -1 : 1; } drawTable(); });
+    tr.append(th);
+  }
+  head.append(tr);
+  const fn = TABS.find((t) => t[0] === S.tab)[2], q = S.q.trim().toLowerCase();
+  let rows = A.filter(fn).filter((a) => (!S.topic || topicOf(a) === S.topic) && (!S.fresh || a.age <= 30) && (!q || (a.title + " " + a.channel).toLowerCase().includes(q)));
+  const get = COLS.find((c) => c[0] === S.sort)[3];
+  rows.sort((a, b) => { const x = get(a), y = get(b); return (x < y ? -1 : x > y ? 1 : 0) * S.dir || (a.rank || 9999) - (b.rank || 9999); });
+  if (S.tab === "pass" && S.sort === "rank") rows.sort((a, b) => (a.rec ? 0 : 1) - (b.rec ? 0 : 1));
+  for (const a of rows) {
+    const r = el("tr", a.rec ? { class: "rec-row" } : {});
+    if (S.tab === "pass") r.append(el("td", { class: "n", text: a.rank || "" }));
+    r.append(el("td", {}, el("a", { href: watch(a.id), target: "_blank", rel: "noopener noreferrer" }, el("img", { src: thumb(a.id), alt: "", loading: "lazy" }))));
+    const t = el("td", {});
+    if (a.rec) t.append(el("span", { class: "badge", text: PLACE[a.rec.place] || a.rec.place }));
+    t.append(link(a.id, a.title, "ttl"), el("div", { class: "meta", text: `${a.channel} · ${num(a.subs)} subscribers` }));
+    if (a.others && a.others.length) t.append(el("div", { class: "meta", text: "Also tried: " + a.others.map((o) => `${o.channel} (${num(o.views)}${o.hit ? ", a hit" : ""})`).join("; ") }));
+    r.append(t,
+      el("td", { class: "n", text: num(a.views), title: full(a.views) + " views" }),
+      el("td", { class: "n", text: a.multiple + "×" }),
+      el("td", { class: "n", text: a.age }),
+      el("td", { class: "n", text: a.minutes }),
+      el("td", { text: topicOf(a) }));
+    if (S.tab === "pass") r.append(el("td", { class: "n", text: a.verdict === "pass" ? a.score + "/5" : "not judged", title: a.verdict === "pass" ? `On our subject, works as an explainer, a lasting question: yes. Fresh: ${a.age <= 30 ? "yes" : "no"}. Open outside: ${a.outside_state}.` : "" }));
+    const o = el("td", { text: outsideText(a) });
+    if (a.outside && a.outside.top && a.outside.top.length) o.title = a.outside.top.map((v) => `${num(v.views)} · ${v.channel}: ${v.title}`).join("\n");
+    r.append(o, el("td", { class: "meta", text: S.tab === "fail" ? (a.fail_reason || a.notes) : a.notes }));
+    body.append(r);
+  }
+  $("count").textContent = `${rows.length} shown`;
+  $("empty").hidden = rows.length > 0;
+}
+function setTopic(t) {
+  S.topic = t; $("topicSel").value = t;
+  const chip = $("topicChip"); chip.replaceChildren();
+  if (t) { const b = el("button", { class: "chip", type: "button", text: t + "  ✕" }); b.addEventListener("click", () => setTopic("")); chip.append(b); }
+  drawScatter(); drawTopics(); drawTable();
+}
+$("topicSel").append(el("option", { value: "", text: "All topics" }), ...topicsAll.map((t) => el("option", { value: t, text: t })));
+$("topicSel").addEventListener("change", (e) => setTopic(e.target.value));
+$("q").addEventListener("input", (e) => { S.q = e.target.value; drawTable(); });
+$("freshOnly").addEventListener("change", (e) => { S.fresh = e.target.checked; drawTable(); });
+$("showFew").addEventListener("change", (e) => { S.few = e.target.checked; drawScatter(); });
+
+// ---- subjects
+const byId = new Map(A.map((a) => [a.id, a]));
+if (!D.subjects.length) $("subjects").append(el("div", { class: "empty", text: "No subject met the bar in this run." }));
+for (const s of D.subjects) {
+  const card = el("div", { class: "subject" }, el("h3", { text: s.terms.join(", ") }),
+    el("div", { class: "meta", text: `${s.hits} hits on ${s.channels} channels in 45 days (${s.earlier_hits} in the 45 days before) · ${s.videos_last_45_days} videos · angles: ${s.angles.open || 0} open, ${s.angles.few || 0} tried by a few, ${s.angles.crowded || 0} crowded` }));
+  const open = s.open.map((id) => byId.get(id)).filter((a) => a && a.verdict !== "fail");
+  if (open.length) {
+    const ul = el("ul");
+    for (const a of open.slice(0, 5)) ul.append(el("li", {}, link(a.id, a.title), el("span", { class: "meta", text: ` · ${num(a.views)} · ${a.age} days` })));
+    card.append(el("div", { class: "meta", text: "Open angles inside it that pass the checks:" }), ul);
+  } else card.append(el("div", { class: "meta", text: "No open angle inside it passes the checks: already crowded, or off our subject." }));
+  $("subjects").append(card);
+}
+
+// ---- evidence and scorecard
+for (const [k, v] of D.evidence) $("evidence").append(el("div", {}, el("b", { text: v + "  " }), el("span", { class: "meta", text: k })));
+for (const line of D.scorecard) $("scorecard").append(el("div", { text: line.replace(/^[-*]\s*/, "").replace(/\*\*/g, "") }));
+
+drawTabs(); drawScatter(); drawTopics(); drawTable();
+let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { drawScatter(); drawTopics(); }, 120); });
+</script>
+</body>
+</html>

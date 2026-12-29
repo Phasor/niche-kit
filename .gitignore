@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+research/radar/*.html
+research/radar/*.xlsx
+.claude/settings.local.json

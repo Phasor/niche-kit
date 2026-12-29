@@ -1,0 +1,33 @@
+# Search terms for the "how things work" niche: what a viewer would type. One a line.
+# The crawl reads YouTube's results for each, opens the channels behind the videos that did well, and logs their hits.
+# Add, remove or reword freely, then run the crawl again: terms already searched are skipped.
+how wifi works
+how bluetooth works
+how the internet works
+how GPS works
+how 5G works
+how microchips are made
+how touchscreens work
+how fiber optic cables work
+how undersea internet cables work
+how data centers work
+how a hard drive works
+how computers work explained
+how does encryption work
+how QR codes work
+how contactless payment works
+how noise cancelling headphones work
+how lithium batteries work
+how electric cars work
+how a jet engine works
+how airplanes fly explained
+how the power grid works
+how nuclear reactors work
+how solar panels work
+how a refrigerator works
+how a microwave oven works
+how elevators work
+how an MRI machine works
+how satellites stay in orbit
+how barcode scanners work
+how things work explained
